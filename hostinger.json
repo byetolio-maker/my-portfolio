@@ -1,0 +1,16 @@
+{
+  "build": {
+    "command": "npm run build",
+    "outputDirectory": "dist"
+  },
+  "routes": [
+    {
+      "source": "/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/*",
+      "destination": "/index.html"
+    }
+  ]
+}
