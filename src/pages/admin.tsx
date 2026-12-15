@@ -3,7 +3,7 @@ import type { User } from "firebase/auth";
 import {
   ADMIN_EMAIL,
   changeAdminPassword,
-  defaultPortfolioContent,
+  emptyPortfolioContent,
   explainFirebaseError,
   firebaseAuth,
   firebaseConfigured,
@@ -17,7 +17,6 @@ import {
   type Project,
   type Service,
   type Social,
-  type Video,
 } from "@/lib/portfolio-content";
 import {
   ArrowDown,
@@ -75,7 +74,6 @@ function validateContent(content: PortfolioContent) {
   if (content.hero.sideNote.some((item) => !item.trim()) || content.hero.focus.some((item) => !item.trim()) || content.hero.stack.some((item) => !item.trim()) || content.hero.contact.some((item) => !item.trim())) return "Remove empty items from the hero lists or fill them in.";
   if (content.services.some((service) => !service.title.trim() || !service.copy.trim())) return "Every service needs a title and description.";
   if (content.projects.some((project) => !project.title.trim() || !project.image.trim() || project.tags.some((tag) => !tag.trim()))) return "Every project needs a title, image, and non-empty tags.";
-  if (content.videos.some((video) => !video.title.trim() || !video.image.trim())) return "Every video needs a title and thumbnail image.";
   if (content.socials.some((social) => !social.name.trim() || !social.handle.trim() || !/^https?:\/\/\S+/i.test(social.href.trim()))) return "Every social link needs a name, handle, and valid http(s) URL.";
   if (content.contact.title.length === 0 || content.contact.title.some((line) => !line.trim())) return "Contact headline lines cannot be empty.";
   return "";
@@ -84,7 +82,7 @@ function validateContent(content: PortfolioContent) {
 export default function AdminApp() {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(!firebaseConfigured);
-  const [content, setContent] = useState<PortfolioContent>(defaultPortfolioContent);
+  const [content, setContent] = useState<PortfolioContent>(emptyPortfolioContent);
   const [contentLoading, setContentLoading] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
@@ -125,10 +123,9 @@ export default function AdminApp() {
 
   const updateService = (index: number, patch: Partial<Service>) => setContent((current) => ({ ...current, services: current.services.map((item, itemIndex) => itemIndex === index ? { ...item, ...patch } : item) }));
   const updateProject = (index: number, patch: Partial<Project>) => setContent((current) => ({ ...current, projects: current.projects.map((item, itemIndex) => itemIndex === index ? { ...item, ...patch } : item) }));
-  const updateVideo = (index: number, patch: Partial<Video>) => setContent((current) => ({ ...current, videos: current.videos.map((item, itemIndex) => itemIndex === index ? { ...item, ...patch } : item) }));
   const updateSocial = (index: number, patch: Partial<Social>) => setContent((current) => ({ ...current, socials: current.socials.map((item, itemIndex) => itemIndex === index ? { ...item, ...patch } : item) }));
 
-  const moveItem = (key: "services" | "projects" | "videos" | "socials", index: number, direction: -1 | 1) => setContent((current) => {
+  const moveItem = (key: "services" | "projects" | "socials", index: number, direction: -1 | 1) => setContent((current) => {
     const items = [...current[key]];
     const target = index + direction;
     if (target < 0 || target >= items.length) return current;
@@ -282,25 +279,19 @@ export default function AdminApp() {
           <div className="admin-field-grid"><TextField label="Section intro" value={content.gaming.intro} onChange={(value) => updateGaming("intro", value)} multiline /><TextField label="Main card label" value={content.gaming.label} onChange={(value) => updateGaming("label", value)} /><TextField label="Current rotation label" value={content.gaming.currentLabel} onChange={(value) => updateGaming("currentLabel", value)} /><TextField label="Main card copy" value={content.gaming.copy} onChange={(value) => updateGaming("copy", value)} multiline /><TextField label="Favourite game" value={content.gaming.favourite} onChange={(value) => updateGaming("favourite", value)} /><TextField label="Ritual" value={content.gaming.ritual} onChange={(value) => updateGaming("ritual", value)} /></div><div className="admin-three-col"><TagList label="Gaming title lines" items={content.gaming.title} onChange={(items) => updateGaming("title", items)} /></div>
         </SectionCard>
 
-        <SectionCard eyebrow="08 / Channel" title="Videos">
-          <TextField label="Videos section intro" value={content.videosIntro} onChange={(value) => setContent((current) => ({ ...current, videosIntro: value }))} multiline />
-          <div className="admin-repeaters">{content.videos.map((video, index) => <article className="admin-repeater-card" key={`${video.title}-${index}`}><div className="admin-repeater-heading"><span className="admin-repeater-index">0{index + 1}</span><h3>{video.title || `Video ${index + 1}`}</h3><RepeaterActions index={index} count={content.videos.length} onMove={(direction) => moveItem("videos", index, direction)} onRemove={() => setContent((current) => ({ ...current, videos: current.videos.filter((_, itemIndex) => itemIndex !== index) }))} /></div><div className="admin-field-grid"><TextField label="Title" value={video.title} onChange={(value) => updateVideo(index, { title: value })} /><TextField label="Type" value={video.type} onChange={(value) => updateVideo(index, { type: value })} /><TextField label="Date label" value={video.date} onChange={(value) => updateVideo(index, { date: value })} /><AssetField label="Video thumbnail URL" value={video.image} onChange={(value) => updateVideo(index, { image: value })} onUpload={(event) => void handleUpload(event, (url) => updateVideo(index, { image: url }))} status={uploading || ""} /></div></article>)}</div>
-          <button type="button" className="admin-add-button" onClick={() => setContent((current) => ({ ...current, videos: [...current.videos, { title: "New video", type: "Video", date: "DD.MM.YY", image: current.hero.portrait }] }))}><Plus size={16} /> Add video</button>
-        </SectionCard>
-
-        <SectionCard eyebrow="09 / Network" title="Social links">
+        <SectionCard eyebrow="08 / Network" title="Social links">
           <TextField label="Social section intro" value={content.socialsIntro} onChange={(value) => setContent((current) => ({ ...current, socialsIntro: value }))} multiline />
           <div className="admin-repeaters">{content.socials.map((social, index) => <article className="admin-repeater-card" key={`${social.name}-${index}`}><div className="admin-repeater-heading"><span className="admin-repeater-index">0{index + 1}</span><h3>{social.name || `Social ${index + 1}`}</h3><RepeaterActions index={index} count={content.socials.length} onMove={(direction) => moveItem("socials", index, direction)} onRemove={() => setContent((current) => ({ ...current, socials: current.socials.filter((_, itemIndex) => itemIndex !== index) }))} /></div><div className="admin-field-grid"><TextField label="Platform name" value={social.name} onChange={(value) => updateSocial(index, { name: value })} /><TextField label="Handle" value={social.handle} onChange={(value) => updateSocial(index, { handle: value })} /><TextField label="Profile URL" value={social.href} onChange={(value) => updateSocial(index, { href: value })} /></div></article>)}</div>
           <button type="button" className="admin-add-button" onClick={() => setContent((current) => ({ ...current, socials: [...current.socials, { name: "New platform", handle: "@handle", href: "https://" }] }))}><Plus size={16} /> Add social link</button>
         </SectionCard>
 
-        <SectionCard eyebrow="10 / Contact" title="Contact section">
+        <SectionCard eyebrow="09 / Contact" title="Contact section">
           <div className="admin-field-grid"><TextField label="Kicker" value={content.contact.kicker} onChange={(value) => updateContact("kicker", value)} /><TextField label="Copy" value={content.contact.copy} onChange={(value) => updateContact("copy", value)} multiline /></div><TagList label="Contact headline lines" items={content.contact.title} onChange={(items) => updateContact("title", items)} />
         </SectionCard>
       </div>
       <aside className="admin-form-side">
         <div className="admin-save-card"><div className="admin-save-icon"><Save size={18} /></div><span className="admin-kicker">FIREBASE / DRAFT</span><h2>Ready to publish?</h2><p>Make your changes in the fields, then save once. Your public portfolio will load the new content after refresh.</p><button type="submit" className="admin-primary admin-save-button" disabled={saving}><Save size={15} /> {saving ? "Saving…" : "Save all changes"}</button></div>
-        <section className="admin-card"><div className="admin-card-heading"><div><span className="admin-kicker">FIREBASE STORAGE</span><h2>Asset uploads</h2></div><FileUp size={20} /></div><p className="admin-muted">Images uploaded in project, video, or hero fields are stored in Firebase Storage. You can also paste any public image URL directly into a field.</p><div className="admin-asset-preview"><img src={content.hero.portrait} alt="Current hero portrait" /><span>{uploading ? `Uploading ${uploading}` : "Current hero portrait"}</span></div></section>
+        <section className="admin-card"><div className="admin-card-heading"><div><span className="admin-kicker">FIREBASE STORAGE</span><h2>Asset uploads</h2></div><FileUp size={20} /></div><p className="admin-muted">Images uploaded in project or hero fields are stored in Firebase Storage. You can also paste any public image URL directly into a field.</p><div className="admin-asset-preview">{content.hero.portrait ? <img src={content.hero.portrait} alt="Current hero portrait" /> : null}<span>{uploading ? `Uploading ${uploading}` : content.hero.portrait ? "Current hero portrait" : "No portrait set yet"}</span></div></section>
         <section className="admin-card"><div className="admin-card-heading"><div><span className="admin-kicker">SECURITY</span><h2>Change password</h2></div><KeyRound size={20} /></div><p className="admin-muted">The password is managed securely by Firebase Authentication and is never stored in portfolio content.</p><div className="admin-pin-form"><input type="password" minLength={6} placeholder="NEW PASSWORD" value={passwordForm.next} onChange={(event) => setPasswordForm({ ...passwordForm, next: event.target.value })} autoComplete="new-password" /><input type="password" minLength={6} placeholder="CONFIRM PASSWORD" value={passwordForm.confirm} onChange={(event) => setPasswordForm({ ...passwordForm, confirm: event.target.value })} autoComplete="new-password" /><button type="button" className="admin-secondary" onClick={() => void handlePasswordChange()}><KeyRound size={14} /> Change password</button></div></section>
       </aside>
     </form>

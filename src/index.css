@@ -80,10 +80,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .project-card:hover .project-image { transform: scale(1.045); }
 .magnetic-arrow { transition: transform .3s ease; }
 .project-card:hover .magnetic-arrow { transform: translate(4px,-4px); }
-.video-thumb { transition: transform .7s cubic-bezier(.16,1,.3,1), filter .7s ease; }
-.video-card:hover .video-thumb { transform: scale(1.05); filter: saturate(1.15); }
-.video-card:hover .play-button { background: #a77aff; color: #140d1c; transform: scale(1.08); }
-.play-button { transition: transform .3s ease, background .3s ease, color .3s ease; }
 .game-grid { background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px); background-size: 38px 38px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .001ms !important; }
@@ -675,10 +671,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   background: linear-gradient(to top, rgba(244,241,230,.92), rgba(244,241,230,.18), transparent) !important;
 }
 .paper-theme .project-card .project-image { opacity: .4; mix-blend-mode: multiply; }
-.paper-theme .video-card .video-thumb { opacity: .5; mix-blend-mode: multiply; }
-.paper-theme .video-card > .relative > .absolute.inset-0 { background: rgba(201,237,27,.16) !important; }
-.paper-theme .play-button { background: #11120d; color: #f4f1e6; }
-.paper-theme .video-card:hover .play-button { background: #703bd1; color: #fff; }
 .paper-theme .marquee-track > div { background: #c9ed1b; border-color: rgba(9,9,10,.2); }
 .paper-theme .marquee-track > div .text-white { color: #11120d !important; }
 .paper-theme #contact > div {
@@ -711,7 +703,157 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .paper-theme .reveal { opacity: 1; }
 .paper-theme .reveal.is-visible { opacity: 1; }
 
+/* ------------------------------------------------------------------ */
+/* Paper-theme font-color fixes                                        */
+/* ------------------------------------------------------------------ */
+
+/* Project modal keeps its dark surface: white text must stay white */
+.paper-theme .project-modal { color-scheme: dark; }
+.paper-theme .project-modal .text-white { color: #ffffff !important; }
+.paper-theme .project-modal .text-\[\#b694ff\] { color: #c5a8ff !important; }
+.paper-theme .project-modal .text-\[\#d7cce0\] { color: #d7cce0 !important; }
+.paper-theme .project-modal .text-\[\#a49ba9\] { color: #a49ba9 !important; }
+.paper-theme .project-modal .border-white\/15 { border-color: rgba(255,255,255,.15) !important; }
+.paper-theme .project-modal .bg-\[\#17121c\]\/80 { background: rgba(23,18,28,.8) !important; }
+.paper-theme .project-modal .hover\:bg-\[\#a77aff\]:hover { background: #a77aff !important; }
+.paper-theme .project-modal .hover\:text-\[\#160d20\]:hover { color: #160d20 !important; }
+.paper-theme .project-modal .hover\:text-\[\#c5a8ff\]:hover { color: #c5a8ff !important; }
+
+/* Stack card names were cream-on-cream */
+.paper-theme .text-\[\#e4dfea\] { color: #11120d !important; }
+
+/* Contact intro copy on the lime card */
+.paper-theme .text-\[\#a69cab\] { color: #33380d !important; }
+
+/* Light purples that washed out on cream surfaces */
+.paper-theme .text-\[\#c1a0f7\],
+.paper-theme .text-\[\#c3a7f3\],
+.paper-theme .text-\[\#bda0f0\],
+.paper-theme .text-\[\#c9afd9\] { color: #703bd1 !important; }
+.paper-theme .group:hover .group-hover\:text-\[\#b694ff\],
+.paper-theme .group:hover .group-hover\:text-\[\#c5a8ff\],
+.paper-theme .hover\:text-\[\#c5a8ff\]:hover { color: #703bd1 !important; }
+
+/* Decorative "+" kept faint instead of the blanket white/* override */
+.paper-theme .text-white\/\[\.06\] { color: rgba(17,18,13,.09) !important; }
+
+/* Muted body grays deepened so paragraphs stay readable on cream */
+.paper-theme .text-\[\#9d97a5\],
+.paper-theme .text-\[\#958e9e\],
+.paper-theme .text-\[\#96919d\],
+.paper-theme .text-\[\#99919f\],
+.paper-theme .text-\[\#9f97a8\],
+.paper-theme .text-\[\#97909d\] { color: #6e685f !important; }
+.paper-theme .text-\[\#8c8792\],
+.paper-theme .text-\[\#aaa4b0\],
+.paper-theme .text-\[\#8e8796\] { color: #655f58 !important; }
+
 @media (max-width: 767px) {
   .paper-theme .site-nav.nav-scrolled { background: rgba(9,9,10,.94) !important; }
   .paper-theme .section-pad { padding-top: 5.5rem; padding-bottom: 5.5rem; }
 }
+/* ---------------------------------------------------------------------------
+ * Firebase boot screen — shown while the first Firestore read resolves.
+ * --------------------------------------------------------------------------- */
+.boot-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #09070c;
+}
+.boot-screen::after {
+  content: "";
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #a77aff;
+  animation: boot-pulse 1.15s ease-in-out infinite;
+}
+@keyframes boot-pulse {
+  0%, 100% { opacity: .25; transform: scale(.75); }
+  50% { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boot-screen::after { animation: none; opacity: .6; }
+}
+
+/* ---------------------------------------------------------------------------
+ * Selected work — mount animation for paginated project cards.
+ * Self-contained CSS (no ScrollTrigger), so it replays on every page change.
+ * --------------------------------------------------------------------------- */
+@keyframes card-enter {
+  from { opacity: 0; transform: translateY(26px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+.card-enter {
+  animation: card-enter .7s cubic-bezier(.16, 1, .3, 1) both;
+  animation-delay: calc(var(--enter-index, 0) * 90ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-enter { animation: none; }
+}
+
+/* ---------------------------------------------------------------------------
+ * Selected work — pagination controls (dark theme + paper theme).
+ * --------------------------------------------------------------------------- */
+.work-pagination {
+  margin-top: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.work-pagination button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .04);
+  color: #d9d4e0;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  letter-spacing: .08em;
+  padding: 9px 16px;
+  cursor: pointer;
+  transition: border-color .3s ease, color .3s ease, background .3s ease, transform .3s ease;
+}
+.work-pagination button:hover:not(:disabled):not(.is-active) {
+  border-color: #a77aff;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+.work-pagination button.is-active {
+  background: #a77aff;
+  border-color: #a77aff;
+  color: #160d20;
+  font-weight: 700;
+}
+.work-pagination button:disabled { opacity: .35; cursor: default; }
+.work-pagination-count {
+  margin-left: 8px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  letter-spacing: .1em;
+  color: #8b8491;
+}
+.paper-theme .work-pagination button {
+  border-color: rgba(9, 9, 10, .2);
+  background: transparent;
+  color: #11120d;
+}
+.paper-theme .work-pagination button:hover:not(:disabled):not(.is-active) {
+  border-color: #703bd1;
+  color: #703bd1;
+  transform: translateY(-1px);
+}
+.paper-theme .work-pagination button.is-active {
+  background: #11120d;
+  border-color: #11120d;
+  color: #f4f1e6;
+}
+.paper-theme .work-pagination-count { color: #6e685f; }

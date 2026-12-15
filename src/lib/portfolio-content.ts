@@ -21,6 +21,7 @@ import {
   ref,
   uploadBytes,
 } from "firebase/storage";
+import { firebaseConfig } from "./firebase-config";
 
 export type Project = {
   number: string;
@@ -33,7 +34,6 @@ export type Project = {
 };
 
 export type Service = { number: string; title: string; copy: string };
-export type Video = { title: string; type: string; date: string; image: string };
 export type Social = { name: string; handle: string; href: string };
 
 export type PortfolioContent = {
@@ -94,8 +94,6 @@ export type PortfolioContent = {
     copy: string;
   };
   rigItems: [string, string][];
-  videosIntro: string;
-  videos: Video[];
   socialsIntro: string;
   socials: Social[];
   contact: {
@@ -105,110 +103,70 @@ export type PortfolioContent = {
   };
 };
 
-const asset = (name: string) => `/assets/${name}`;
-
-export const defaultPortfolioContent: PortfolioContent = {
-  site: {
-    email: "mirzaali5152@gmail.com",
-    handle: "@ceoaliee",
-    location: "Pakistan",
-    year: "2026",
-    available: "Open to projects",
-  },
+/**
+ * Blank content skeleton. The portfolio renders ONLY what is stored in the
+ * Firebase `portfolio/content` document (editable from /admin) — there is no
+ * demo content and no hardcoded fallback text anywhere in the app.
+ */
+export const emptyPortfolioContent: PortfolioContent = {
+  site: { email: "", handle: "", location: "", year: "", available: "" },
   hero: {
-    topLine: "ALI / CREATIVE PORTFOLIO",
-    locationLine: "PAKISTAN · 2026",
-    word: "Portfolio",
-    yearMark: "'26",
-    sideNote: ["Frontend developer", "Digital creator", "Gamer"],
-    name: "Ali",
-    handle: "/ CEOALIEE",
-    portrait: asset("avatar.png"),
-    bioTitle: "Hello!",
-    bio: "Hi, my name is Ali — a frontend developer and digital creator from Pakistan with a passion for thoughtful interfaces, technology, gaming and the stories behind the build.",
-    focus: ["Frontend", "UI systems", "Creator content"],
-    stack: ["React · Vite", "Firebase · Figma", "JavaScript"],
-    contact: ["@ceoaliee", "Pakistan", "Open to projects"],
+    topLine: "",
+    locationLine: "",
+    word: "",
+    yearMark: "",
+    sideNote: [],
+    name: "",
+    handle: "",
+    portrait: "",
+    bioTitle: "",
+    bio: "",
+    focus: [],
+    stack: [],
+    contact: [],
   },
   about: {
-    intro: "A frontend developer from Pakistan with a camera nearby and a controller never too far away.",
-    shortLabel: "The short version",
-    statement: "I make the internet feel a little more",
-    highlight: "human",
-    body: "I'm interested in the space where useful technology meets a strong visual voice. My work moves between product interfaces, personal experiments and the stories creators tell while they build.",
-    profileLabel: "Profile / 00—01",
-    currently: ["Building / sharing", "/ playing"],
-    outsideLabel: "Outside the browser",
-    outsideTitle: ["Creator", "mindset."],
-    outsideCopy: "Documenting the messy middle — not just the polished launch.",
-    gameLabel: "Always curious",
-    gameTitle: ["Tech / play", "/ repeat."],
-    gameCopy: "The work is serious. The process doesn't have to be.",
+    intro: "",
+    shortLabel: "",
+    statement: "",
+    highlight: "",
+    body: "",
+    profileLabel: "",
+    currently: [],
+    outsideLabel: "",
+    outsideTitle: [],
+    outsideCopy: "",
+    gameLabel: "",
+    gameTitle: [],
+    gameCopy: "",
   },
-  services: [
-    { number: "01", title: "Frontend development", copy: "Responsive websites and web apps with a point of view." },
-    { number: "02", title: "Interface direction", copy: "Clear systems for digital products people actually enjoy using." },
-    { number: "03", title: "Creator content", copy: "Tech, process and the honest behind-the-scenes of building online." },
-    { number: "04", title: "Gaming stories", copy: "Play sessions, streams and the culture around the games I keep coming back to." },
-  ],
-  servicesIntro: "Four lanes, one consistent obsession: making things worth spending time with.",
-  workIntro: "Things I've built, shaped or stayed up too late getting right.",
-  projects: [
-    { number: "01", title: "The Motion Edit", category: "Editorial web experience", description: "A cinematic editorial system for a culture publication where every scroll feels like turning a page.", image: asset("reference-editorial.png"), tags: ["React", "Motion", "Editorial"], featured: true },
-    { number: "02", title: "Play / Pause", category: "Creator platform", description: "A focused home for long-form video, short clips and the ideas between uploads.", image: asset("reference-portfolio.png"), tags: ["Vite", "UI systems"] },
-    { number: "03", title: "Grid Theory", category: "Design system", description: "A flexible visual language built from rhythm, contrast and a little controlled chaos.", image: asset("reference-graphic.png"), tags: ["Figma", "Tokens"] },
-    { number: "04", title: "Signal / Noise", category: "Personal experiment", description: "An interactive study in attention, typography and the soft power of a really good interface.", image: asset("reference-designer.png"), tags: ["JavaScript", "Canvas"] },
-  ],
-  stack: [
-    ["HTML / CSS", "FRONTEND"], ["JavaScript", "FRONTEND"], ["React", "FRONTEND"], ["Vite", "FRONTEND"],
-    ["Tailwind CSS", "FRONTEND"], ["Firebase", "BACKEND"], ["Git / GitHub", "TOOLS"], ["Figma", "DESIGN"],
-    ["VS Code", "TOOLS"], ["OBS Studio", "CONTENT"], ["DaVinci Resolve", "CONTENT"], ["Notion", "TOOLS"],
-  ],
+  services: [],
+  servicesIntro: "",
+  workIntro: "",
+  projects: [],
+  stack: [],
   gaming: {
-    intro: "...I'm playing. Not for the leaderboard. For the feeling.",
-    label: "The after-hours department",
-    currentLabel: "Current rotation",
-    title: ["Play", "mode."],
-    copy: "A little Valorant. A little story mode. A lot of “one more round.”",
-    favourite: "Valorant",
-    ritual: "Headset",
+    intro: "",
+    label: "",
+    currentLabel: "",
+    title: [],
+    copy: "",
+    favourite: "",
+    ritual: "",
   },
   rig: {
-    intro: "The little room where ideas become interfaces, edits and very late uploads.",
-    title: ["The", "machine."],
-    copy: "Quiet enough to think. Fast enough to never be the excuse.",
+    intro: "",
+    title: [],
+    copy: "",
   },
-  rigItems: [
-    ["CPU", "Ryzen 7 7700"], ["GPU", "RTX 4070 Super"], ["RAM", "32GB DDR5"], ["BOARD", "B650 WiFi"],
-    ["DISPLAY", "27\" 165Hz"], ["KEYBOARD", "Keychron K2"], ["MOUSE", "Logitech G Pro"], ["AUDIO", "HyperX Cloud"],
-  ],
-  videosIntro: "Notes from the build, the desk and everywhere the camera comes along.",
-  videos: [
-    { title: "Building a portfolio that feels like you", type: "Build log", date: "08.06.24", image: asset("reference-editorial.png") },
-    { title: "The setup tour: less gear, more focus", type: "Setup", date: "21.05.24", image: asset("reference-portfolio.png") },
-    { title: "What I learned shipping in public", type: "Creator notes", date: "03.04.24", image: asset("reference-extra.png") },
-  ],
-  socialsIntro: "The good stuff lands here first.",
-  socials: [
-    { name: "Instagram", handle: "@ceoaliee", href: "https://instagram.com/ceoaliee" },
-    { name: "YouTube", handle: "@ceoaliee", href: "https://youtube.com" },
-    { name: "GitHub", handle: "@ceoaliee", href: "https://github.com" },
-    { name: "LinkedIn", handle: "Ali / creator", href: "https://linkedin.com" },
-  ],
+  rigItems: [],
+  socialsIntro: "",
+  socials: [],
   contact: {
-    kicker: "10 / 10 — Your move",
-    title: ["Let's build", "something", "great."],
-    copy: "Have an idea, project or collaboration? Tell me the useful version of it.",
+    kicker: "",
+    title: [],
+    copy: "",
   },
-};
-
-const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
 export const firebaseConfigured = Object.values(firebaseConfig).every(Boolean);
@@ -243,13 +201,29 @@ const CONTENT_REF = firestore ? doc(firestore, "portfolio", "content") : null;
 export const ADMIN_EMAIL = "mirzaali5152@gmail.com";
 const ADMIN_CONFIG_REF = firestore ? doc(firestore, "portfolio", "admin") : null;
 
-function mergePortfolioContent(saved: Partial<PortfolioContent>): PortfolioContent {
-  const { updatedAt: _updatedAt, updatedBy: _updatedBy, ...savedContent } = saved as Partial<PortfolioContent> & {
+/**
+ * Normalize a Firestore document into a full PortfolioContent. Missing or
+ * malformed fields degrade to the empty skeleton — never to demo text.
+ */
+function normalizePortfolioContent(saved: Partial<PortfolioContent>): PortfolioContent {
+  // `updatedAt`/`updatedBy` are metadata, and `videos`/`videosIntro` are
+  // leftovers from the removed video section — none of them belong in the
+  // typed content, and dropping them here also removes them from the
+  // document on the next admin save.
+  const {
+    updatedAt: _updatedAt,
+    updatedBy: _updatedBy,
+    videos: _videos,
+    videosIntro: _videosIntro,
+    ...savedContent
+  } = saved as Partial<PortfolioContent> & {
     updatedAt?: unknown;
     updatedBy?: unknown;
+    videos?: unknown;
+    videosIntro?: unknown;
   };
-  const normalizePairs = (value: unknown, fallback: [string, string][]) => {
-    if (!Array.isArray(value)) return fallback;
+  const normalizePairs = (value: unknown): [string, string][] => {
+    if (!Array.isArray(value)) return [];
     return value.map((item) => {
       if (Array.isArray(item)) return [String(item[0] ?? ""), String(item[1] ?? "")] as [string, string];
       if (item && typeof item === "object") {
@@ -259,21 +233,35 @@ function mergePortfolioContent(saved: Partial<PortfolioContent>): PortfolioConte
       return ["", ""] as [string, string];
     });
   };
+  const normalizeStrings = (value: unknown): string[] =>
+    Array.isArray(value) ? value.map((item) => String(item ?? "")) : [];
   return {
-    ...defaultPortfolioContent,
+    ...emptyPortfolioContent,
     ...savedContent,
-    site: { ...defaultPortfolioContent.site, ...(savedContent.site ?? {}) },
-    hero: { ...defaultPortfolioContent.hero, ...(savedContent.hero ?? {}) },
-    about: { ...defaultPortfolioContent.about, ...(savedContent.about ?? {}) },
-    gaming: { ...defaultPortfolioContent.gaming, ...(savedContent.gaming ?? {}) },
-    rig: { ...defaultPortfolioContent.rig, ...(savedContent.rig ?? {}) },
-    contact: { ...defaultPortfolioContent.contact, ...(savedContent.contact ?? {}) },
-    services: Array.isArray(savedContent.services) ? savedContent.services : defaultPortfolioContent.services,
-    projects: Array.isArray(savedContent.projects) ? savedContent.projects : defaultPortfolioContent.projects,
-    stack: normalizePairs(savedContent.stack, defaultPortfolioContent.stack),
-    rigItems: normalizePairs(savedContent.rigItems, defaultPortfolioContent.rigItems),
-    videos: Array.isArray(savedContent.videos) ? savedContent.videos : defaultPortfolioContent.videos,
-    socials: Array.isArray(savedContent.socials) ? savedContent.socials : defaultPortfolioContent.socials,
+    site: { ...emptyPortfolioContent.site, ...(savedContent.site ?? {}) },
+    hero: {
+      ...emptyPortfolioContent.hero,
+      ...(savedContent.hero ?? {}),
+      sideNote: normalizeStrings(savedContent.hero?.sideNote),
+      focus: normalizeStrings(savedContent.hero?.focus),
+      stack: normalizeStrings(savedContent.hero?.stack),
+      contact: normalizeStrings(savedContent.hero?.contact),
+    },
+    about: {
+      ...emptyPortfolioContent.about,
+      ...(savedContent.about ?? {}),
+      currently: normalizeStrings(savedContent.about?.currently),
+      outsideTitle: normalizeStrings(savedContent.about?.outsideTitle),
+      gameTitle: normalizeStrings(savedContent.about?.gameTitle),
+    },
+    gaming: { ...emptyPortfolioContent.gaming, ...(savedContent.gaming ?? {}), title: normalizeStrings(savedContent.gaming?.title) },
+    rig: { ...emptyPortfolioContent.rig, ...(savedContent.rig ?? {}), title: normalizeStrings(savedContent.rig?.title) },
+    contact: { ...emptyPortfolioContent.contact, ...(savedContent.contact ?? {}), title: normalizeStrings(savedContent.contact?.title) },
+    services: Array.isArray(savedContent.services) ? savedContent.services : [],
+    projects: Array.isArray(savedContent.projects) ? savedContent.projects : [],
+    stack: normalizePairs(savedContent.stack),
+    rigItems: normalizePairs(savedContent.rigItems),
+    socials: Array.isArray(savedContent.socials) ? savedContent.socials : [],
   };
 }
 
@@ -293,11 +281,28 @@ export function explainFirebaseError(reason: unknown, operation: string) {
   return message || `Unable to ${operation}.`;
 }
 
+/**
+ * Hard ceiling for the first Firestore read. Firestore itself can hang for a
+ * long time when the network is down; the page must never sit on the boot
+ * screen forever, so after this window we render the empty layout instead.
+ */
+const FIRESTORE_READ_TIMEOUT_MS = 10_000;
+
+/**
+ * Load the portfolio content directly from the Firebase `portfolio/content`
+ * document. There is no demo fallback: a missing document yields the empty
+ * skeleton (fill it in from the /admin editor and refresh).
+ */
 export async function loadPortfolioContent(): Promise<PortfolioContent> {
-  if (!CONTENT_REF) return defaultPortfolioContent;
-  const snapshot = await getDoc(CONTENT_REF);
-  if (!snapshot.exists()) return defaultPortfolioContent;
-  return mergePortfolioContent(snapshot.data() as Partial<PortfolioContent>);
+  if (!CONTENT_REF) return emptyPortfolioContent;
+  const snapshot = await Promise.race([
+    getDoc(CONTENT_REF),
+    new Promise<null>((resolve) => {
+      window.setTimeout(() => resolve(null), FIRESTORE_READ_TIMEOUT_MS);
+    }),
+  ]);
+  if (!snapshot || !snapshot.exists()) return emptyPortfolioContent;
+  return normalizePortfolioContent(snapshot.data() as Partial<PortfolioContent>);
 }
 
 export async function savePortfolioContent(content: PortfolioContent): Promise<void> {
@@ -315,7 +320,7 @@ export async function savePortfolioContent(content: PortfolioContent): Promise<v
   if (!savedSnapshot.exists()) {
     throw new Error("Firebase accepted the save, but the portfolio document could not be read back.");
   }
-  const savedContent = mergePortfolioContent(savedSnapshot.data() as Partial<PortfolioContent>);
+  const savedContent = normalizePortfolioContent(savedSnapshot.data() as Partial<PortfolioContent>);
   if (JSON.stringify(savedContent) !== JSON.stringify(content)) {
     throw new Error("Firebase save could not be verified. Reload the editor and try again.");
   }
